@@ -6,6 +6,7 @@ All notable changes to Blood Browser are documented in this file.
 
 ### Fixed
 
+- `instanceof` with a bound function now asks the target's `Symbol.hasInstance` about primitive values too, instead of answering `false` without calling it.
 - A popup keeps its `Window` for its first same-origin page, so properties, listeners and timers the opener set right after `window.open` are no longer lost.
 
 ### Changed

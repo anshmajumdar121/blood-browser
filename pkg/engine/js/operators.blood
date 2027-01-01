@@ -88,7 +88,8 @@ priv fn order_result(op: u32, cmp: Ordering) -> Value {
 }
 
 priv fn ordinary_instance(mut rt: Runtime, ctor: Value, x: Value) -> Value needs { jsjit.RunGenerated } fails { Throw } {
-    if !rt.is_callable(ctor) || !x.is_object() { return FALSE }
+    // A bound target's Symbol.hasInstance may accept a primitive, so that case goes on.
+    if !rt.is_callable(ctor) || (!x.is_object() && rt.class_of(ctor) != CLASS_BOUND) { return FALSE }
     if rt.class_of(ctor) == CLASS_BOUND {
         let target = rt.hidden(ctor, 0)
         return binary_slow(mut rt, 21, x, target)?
