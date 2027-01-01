@@ -637,3 +637,19 @@ test "spread guards iterator hooks and proxy checks follow trap mutations" {
         """, "3,4,0,true")?
     }
 }
+
+test "a bound function passes primitives to its target's Symbol.hasInstance" {
+    provide { jsjit.RunGenerated.Off } {
+    verify_script("""
+        class E { static [Symbol.hasInstance](x) { return typeof x !== 'object' || x === null } }
+        const B = E.bind(), BB = B.bind();
+        var r = [5 instanceof B, 's' instanceof B, null instanceof B, undefined instanceof BB, ({}) instanceof B];
+        r.push(Function.prototype[Symbol.hasInstance].call(B, 5));
+        function F() {}
+        F.prototype = 3;
+        const G = F.bind();
+        r.push(1 instanceof F, null instanceof G);
+        r.join()
+        """, "true,true,true,true,false,true,false,false")?
+    }
+}
